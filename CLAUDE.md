@@ -24,7 +24,9 @@ integration `jgs524pe` for the Netgear JGS524PE switch, distributed with HACS).
     `CHANGELOG.md` entry, so write them for users.
 - Code, identifiers and comments in English. UI texts, documentation and release
   notes in **English and French**: `strings.json`, `translations/en.json` and
-  `translations/fr.json` must have exactly the same keys (CI checks it).
+  `translations/fr.json` must have exactly the same keys and the same
+  `{placeholders}` in each text (CI checks it). A link that differs by language
+  goes through the placeholder value, never through a different name.
 - The project context (spec, roadmap, decisions) lives outside the repository.
 
 ## Integration guidelines
