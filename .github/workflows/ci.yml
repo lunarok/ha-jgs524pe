@@ -90,3 +90,8 @@ jobs:
           npm ci
           npm run build
           npm test
+      - if: steps.card.outputs.present == 'true'
+        name: Check that the built card is committed
+        run: |
+          git diff --exit-code -- custom_components/jgs524pe/www \
+            || { echo "::error::Run 'npm run build' in frontend/ and commit custom_components/jgs524pe/www."; exit 1; }

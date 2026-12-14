@@ -13,9 +13,11 @@ from homeassistant.helpers import (
 from homeassistant.helpers.typing import ConfigType
 
 from .api import JGS524PEClient, JGS524PEError, check_model
+from .card import async_register_card
 from .const import CONF_TRAFFIC_PORTS, DOMAIN, MANUFACTURER, TRAFFIC_KEYS
 from .coordinator import JGS524PEConfigEntry, JGS524PECoordinator
 from .services import async_setup_services
+from .websocket import async_setup_websocket
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -28,8 +30,10 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the actions."""
+    """Register the actions, the websocket commands and the card."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
+    await async_register_card(hass)
     return True
 
 
