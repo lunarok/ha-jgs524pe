@@ -55,10 +55,17 @@ _LOGGER = logging.getLogger(__name__)
 DOCS_URL = (
     "https://github.com/lunarok/ha-jgs524pe/blob/main/docs/{lang}/configuration.md"
 )
-DOCS_PLACEHOLDERS = {
-    "docs_en": DOCS_URL.format(lang="en"),
-    "docs_fr": DOCS_URL.format(lang="fr"),
-}
+DOCS_LANGUAGES = ("en", "fr")
+
+
+def docs_placeholders(language: str | None) -> dict[str, str]:
+    """Link to the configuration page in the language of Home Assistant.
+
+    Every translation uses the same placeholder name; only its value changes.
+    """
+    lang = (language or "en").split("-")[0].lower()
+    return {"docs_url": DOCS_URL.format(lang=lang if lang in DOCS_LANGUAGES else "en")}
+
 
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
@@ -120,7 +127,7 @@ class JGS524PEConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
                 user_input,
             ),
-            description_placeholders=DOCS_PLACEHOLDERS,
+            description_placeholders=docs_placeholders(self.hass.config.language),
             errors=errors,
         )
 

@@ -46,16 +46,22 @@ class JGS524PEPortEntity(CoordinatorEntity[JGS524PECoordinator]):
         self._attr_unique_id = f"{uid}_port_{port}_{description.key}"
         label = self.port_status.label if self.port_status else ""
         assert coordinator.main_device_id is not None
-        info = ChildDeviceInfo(
-            identifiers={(DOMAIN, f"{uid}_port_{port}")},
-            parent_device_id=coordinator.main_device_id,
+        # Built in one call: setting keys afterwards is deprecated since device
+        # infos became dataclasses (Home Assistant 2026.12).
+        identifiers = {(DOMAIN, f"{uid}_port_{port}")}
+        parent = coordinator.main_device_id
+        self._attr_device_info = (
+            ChildDeviceInfo(
+                identifiers=identifiers, parent_device_id=parent, name=label
+            )
+            if label
+            else ChildDeviceInfo(
+                identifiers=identifiers,
+                parent_device_id=parent,
+                translation_key="port",
+                translation_placeholders={"port": str(port)},
+            )
         )
-        if label:
-            info["name"] = label
-        else:
-            info["translation_key"] = "port"
-            info["translation_placeholders"] = {"port": str(port)}
-        self._attr_device_info = info
 
     @property
     def port_status(self) -> PortStatus | None:

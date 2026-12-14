@@ -186,3 +186,20 @@ async def test_options_port_expected_twice(
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "expected_speed_twice"}
+
+
+@pytest.mark.parametrize(
+    ("language", "lang"), [("en", "en"), ("fr", "fr"), ("fr-CA", "fr"), ("de", "en")]
+)
+async def test_docs_link_follows_the_language(
+    hass: HomeAssistant, language: str, lang: str
+) -> None:
+    """The documentation link uses one placeholder, in the user's language."""
+    hass.config.language = language
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    assert result["description_placeholders"] == {
+        "docs_url": "https://github.com/lunarok/ha-jgs524pe/blob/main/docs/"
+        f"{lang}/configuration.md"
+    }

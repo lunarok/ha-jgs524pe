@@ -1,5 +1,8 @@
 """Check that every translation file has exactly the keys of strings.json.
 
+Each text must also use the same {placeholders} as in strings.json: Home
+Assistant fills them by name, so a renamed placeholder shows up raw.
+
 Usage:
     check_translations.py INTEGRATION_DIR [LANGUAGE ...]   # default: en fr
 """
@@ -8,6 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import sys
 
 DEFAULT_LANGUAGES = ("en", "fr")
@@ -21,6 +25,34 @@ def flatten(data: object, prefix: str = "") -> set[str]:
             keys |= flatten(value, f"{prefix}{key}.")
         return keys
     return {prefix.rstrip(".")}
+
+
+_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def leaves(data: object, prefix: str = "") -> dict[str, str]:
+    """Return the text of every leaf of a JSON object, by dotted path."""
+    if isinstance(data, dict):
+        found: dict[str, str] = {}
+        for key, value in data.items():
+            found |= leaves(value, f"{prefix}{key}.")
+        return found
+    return {prefix.rstrip("."): str(data)}
+
+
+def placeholders(text: str) -> set[str]:
+    """Names of the {placeholders} of a text."""
+    return set(_PLACEHOLDER.findall(text))
+
+
+def placeholder_mismatches(reference: dict, other: dict) -> dict[str, tuple[set, set]]:
+    """Keys whose placeholders differ: key -> (expected, found)."""
+    ref, oth = leaves(reference), leaves(other)
+    mismatches: dict[str, tuple[set, set]] = {}
+    for key, text in ref.items():
+        if key in oth and placeholders(text) != placeholders(oth[key]):
+            mismatches[key] = (placeholders(text), placeholders(oth[key]))
+    return mismatches
 
 
 def compare(reference: dict, other: dict) -> tuple[set[str], set[str]]:
@@ -48,12 +80,19 @@ def main(argv: list[str]) -> int:
             print(f"::error file={path}::Missing translation file.")
             ok = False
             continue
-        missing, extra = compare(reference, json.loads(path.read_text("utf-8")))
+        translation = json.loads(path.read_text("utf-8"))
+        missing, extra = compare(reference, translation)
         for key in sorted(missing):
             print(f"::error file={path}::Missing key {key}")
         for key in sorted(extra):
             print(f"::error file={path}::Key {key} is not in strings.json")
-        ok = ok and not missing and not extra
+        mismatches = placeholder_mismatches(reference, translation)
+        for key, (expected, found) in sorted(mismatches.items()):
+            print(
+                f"::error file={path}::Key {key} uses placeholders "
+                f"{sorted(found)} instead of {sorted(expected)}"
+            )
+        ok = ok and not missing and not extra and not mismatches
     if ok:
         print(f"Translations {', '.join(languages)}: OK")
     return 0 if ok else 1
