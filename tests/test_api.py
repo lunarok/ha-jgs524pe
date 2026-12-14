@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
 from dataclasses import dataclass
 
 from aiohttp.test_utils import TestServer
@@ -43,19 +42,6 @@ class Clock:
     def __call__(self) -> float:
         """Return the current time."""
         return self.now
-
-
-@pytest.fixture
-def fake() -> FakeSwitch:
-    """Return the fake switch."""
-    return FakeSwitch()
-
-
-@pytest.fixture
-async def server(fake: FakeSwitch) -> AsyncIterator[TestServer]:
-    """Serve the fake switch on localhost."""
-    async with TestServer(fake.app()) as test_server:
-        yield test_server
 
 
 @pytest.fixture

@@ -34,6 +34,7 @@ class FakeSwitch:
     """State of the fake switch."""
 
     model: str = "JGS524PE"
+    mac: str = MAC
     password: str = PASSWORD
     ports: dict[int, dict] = field(
         default_factory=lambda: {n: _port(n) for n in range(1, 25)}
@@ -100,7 +101,7 @@ class FakeSwitch:
         fields = [
             self.model,
             "Office switch",
-            MAC,
+            self.mac,
             "V2.6.0.43",
             "Disable",
             HOST_IP,

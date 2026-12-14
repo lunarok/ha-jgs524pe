@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a Netgear JGS524PE switch",
+        "description": "The switch accepts only one admin session at a time: while Home Assistant reads it, the web interface may log you out, and the other way round. [Documentation](https://github.com/lunarok/ha-jgs524pe/blob/main/docs/en/configuration.md)",
+        "data": {
+          "host": "Host",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the switch, for example 192.0.2.10.",
+          "password": "Password of the switch web interface. It is never written in the logs."
+        }
+      },
+      "reauth_confirm": {
+        "title": "New password",
+        "description": "The switch at {host} keeps refusing the password. Enter the current password of its web interface.",
+        "data": {
+          "password": "Password"
+        },
+        "data_description": {
+          "password": "Password of the switch web interface. It is never written in the logs."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the switch address",
+        "description": "Change the address or the password. It must be the same switch (same MAC address).",
+        "data": {
+          "host": "Host",
+          "password": "Password"
+        },
+        "data_description": {
+          "host": "IP address or host name of the switch, for example 192.0.2.10.",
+          "password": "Password of the switch web interface. It is never written in the logs."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The switch does not answer. Check the address and that Home Assistant can reach it.",
+      "invalid_auth": "The switch refused the login: wrong password, or another admin session is open (close the switch web page and try again).",
+      "unsupported_model": "This switch is not a supported model (only the JGS524PE for now).",
+      "unknown": "Unexpected answer from the switch, see the logs."
+    },
+    "abort": {
+      "already_configured": "This switch is already configured.",
+      "reauth_successful": "The password was updated.",
+      "reconfigure_successful": "The switch was updated.",
+      "wrong_switch": "This is another switch (different MAC address). Add it as a new switch instead."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Switch options",
+        "data": {
+          "scan_interval": "Reading interval",
+          "protected_ports": "Protected ports",
+          "traffic_ports": "Traffic ports"
+        },
+        "data_description": {
+          "scan_interval": "Minutes between two readings (1 to 60, 5 by default). Each reading opens the only admin session of the switch for a few seconds: a short interval logs you out of the web interface more often.",
+          "protected_ports": "Ports that can never be disabled from Home Assistant, for example the port of the Home Assistant server and the port of the router. They get no switch, and the action refuses them.",
+          "traffic_ports": "Ports whose traffic sensors (received, sent, total) are enabled. The other ports keep them disabled; you can enable them by hand."
+        }
+      }
+    }
+  },
+  "device": {
+    "port": {
+      "name": "Port {port}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "link": {
+        "name": "Link",
+        "state_attributes": {
+          "speed": {
+            "name": "Speed"
+          },
+          "setting": {
+            "name": "Setting"
+          }
+        }
+      },
+      "connection": {
+        "name": "Connection"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Read now"
+      }
+    },
+    "sensor": {
+      "speed": {
+        "name": "Speed"
+      },
+      "crc_errors": {
+        "name": "CRC errors"
+      },
+      "rx_rate": {
+        "name": "Received rate"
+      },
+      "tx_rate": {
+        "name": "Sent rate"
+      },
+      "total_rate": {
+        "name": "Total rate"
+      },
+      "rx_bytes": {
+        "name": "Received data"
+      },
+      "tx_bytes": {
+        "name": "Sent data"
+      },
+      "connected_ports": {
+        "name": "Connected ports",
+        "unit_of_measurement": "ports"
+      },
+      "crc_errors_total": {
+        "name": "CRC errors",
+        "state_attributes": {
+          "ports_with_errors": {
+            "name": "Ports with errors"
+          }
+        }
+      },
+      "last_error": {
+        "name": "Last error",
+        "state": {
+          "none": "None",
+          "cannot_connect": "Switch unreachable",
+          "invalid_auth": "Login refused",
+          "invalid_response": "Unexpected page",
+          "paused": "Paused after a refused login",
+          "unknown": "Unknown error"
+        }
+      },
+      "next_attempt": {
+        "name": "Next login attempt"
+      }
+    },
+    "switch": {
+      "port_enabled": {
+        "name": "Port enabled"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "The switch keeps refusing the password."
+    },
+    "setup_failed": {
+      "message": "Cannot read the switch ({error}); Home Assistant will try again."
+    },
+    "update_cannot_connect": {
+      "message": "The switch does not answer."
+    },
+    "update_invalid_auth": {
+      "message": "The switch refused the login; next attempt in one hour."
+    },
+    "update_invalid_response": {
+      "message": "The switch returned an unexpected page."
+    },
+    "update_paused": {
+      "message": "Login paused after a refusal of the switch."
+    },
+    "update_unknown": {
+      "message": "Unexpected error while reading the switch."
+    },
+    "invalid_ports": {
+      "message": "Invalid ports: {ports}. The switch has ports 1 to {count}."
+    },
+    "protected_port": {
+      "message": "Ports {ports} are protected and cannot be disabled from Home Assistant (see the options)."
+    },
+    "command_paused": {
+      "message": "The switch refused a login recently; commands are paused until {until}."
+    },
+    "command_failed": {
+      "message": "The switch did not apply the change to ports {ports}."
+    },
+    "command_error": {
+      "message": "The command failed ({error})."
+    },
+    "invalid_device": {
+      "message": "Device {device_id} is not a loaded Netgear JGS524PE switch."
+    }
+  },
+  "issues": {
+    "login_paused": {
+      "title": "Netgear JGS524PE: login paused",
+      "description": "The switch at {host} refused the login, so Home Assistant waits until {until} before trying again, to avoid locking the account. Usual causes: the switch web page is open in a browser (only one admin session at a time), or the password was changed. Close the web page; if the password changed, open the integration and reconfigure it. This message disappears after the next successful reading."
+    }
+  },
+  "services": {
+    "set_port_state": {
+      "name": "Set port state",
+      "description": "Enables (Auto) or disables ports of the switch in one request, then checks the result. Protected ports cannot be disabled.",
+      "fields": {
+        "device_id": {
+          "name": "Switch",
+          "description": "The switch (or one of its ports)."
+        },
+        "ports": {
+          "name": "Ports",
+          "description": "Port numbers."
+        },
+        "enabled": {
+          "name": "Enabled",
+          "description": "On to enable the ports, off to disable them."
+        }
+      }
+    },
+    "get_ports": {
+      "name": "Get ports",
+      "description": "Returns the list of the ports with their name, link, speed, setting, CRC errors and traffic, from the last reading.",
+      "fields": {
+        "device_id": {
+          "name": "Switch",
+          "description": "The switch (or one of its ports)."
+        }
+      }
+    }
+  }
+}
