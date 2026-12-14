@@ -14,7 +14,7 @@ au switch). Les noms d'entités ci-dessous sont précédés du nom de l'appareil
 | Vitesse | Capteur, Mbit/s | oui | Vitesse négociée : 10, 100 ou 1000 ; 0 sans lien. |
 | Port activé | Interrupteur (configuration) | oui | Éteint = port coupé (`Disable`), allumé = `Auto`. Absent pour les ports protégés. Couper un port ne coupe pas son alimentation PoE. |
 | Erreurs CRC | Capteur (diagnostic), total croissant | oui | Compteur du switch ; il repart de 0 au redémarrage du switch. |
-| Débit reçu, Débit envoyé, Débit total | Capteur, Mbit/s | ports avec débits seulement | Calculés entre deux relevés. Inconnus au premier relevé et après une remise à zéro des compteurs. |
+| Débit reçu, Débit envoyé, Débit total | Capteur, Mbit/s | ports avec débits seulement | Calculés entre deux relevés. Les derniers compteurs sont gardés sur disque : les débits sont connus dès un rechargement ou un redémarrage de Home Assistant (si le dernier relevé date de moins d'une heure). Inconnus au tout premier relevé et après une remise à zéro des compteurs. |
 | Données reçues, Données envoyées | Capteur, taille de données, total croissant | non | Compteurs d'octets du switch, pour des statistiques longues. |
 
 ## Switch

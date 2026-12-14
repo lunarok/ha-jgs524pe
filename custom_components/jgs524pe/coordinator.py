@@ -6,15 +6,17 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     HomeAssistantError,
     ServiceValidationError,
 )
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -28,6 +30,7 @@ from .api import (
     LoginBackoff,
     ModelSpec,
     PortRates,
+    PortStatistics,
     SwitchData,
     compute_rates,
 )
@@ -40,11 +43,19 @@ from .const import (
     DOMAIN,
     EXPECTED_SPEEDS,
     ISSUE_LOGIN_PAUSED,
+    MAX_RESTORED_AGE,
     REAUTH_AFTER_FAILURES,
     STALE_AFTER,
+    STORAGE_VERSION,
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def counters_storage_key(entry_id: str) -> str:
+    """Storage key of the saved counters of a switch."""
+    return f"{DOMAIN}.{entry_id}.counters"
+
 
 type JGS524PEConfigEntry = ConfigEntry[JGS524PECoordinator]
 
@@ -101,6 +112,9 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
         self.next_attempt: datetime | None = None
         self.connected: bool = False
         self._auth_failures = 0
+        self._store: Store[dict[str, Any]] = Store(
+            hass, STORAGE_VERSION, counters_storage_key(entry.entry_id)
+        )
 
     @property
     def protected_ports(self) -> set[int]:
@@ -128,11 +142,57 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
         """All the ports of the switch."""
         return range(1, self.spec.ports + 1)
 
-    @callback
-    def async_set_first_data(self, switch: SwitchData) -> None:
-        """Use the reading made at setup as the first data."""
+    async def async_set_first_data(self, switch: SwitchData) -> None:
+        """Use the reading made at setup as the first data.
+
+        Rates are computed against the counters saved before the reload or the
+        restart, when they are recent enough.
+        """
+        previous = await self._async_load_counters(switch)
         self._mark_success()
-        self.async_set_updated_data(JGS524PEData(switch=switch))
+        self.async_set_updated_data(
+            JGS524PEData(switch=switch, rates=compute_rates(previous, switch))
+        )
+        await self._async_save_counters(switch)
+
+    async def _async_load_counters(self, switch: SwitchData) -> SwitchData | None:
+        """Return the saved counters as a reading, if usable."""
+        try:
+            stored = await self._store.async_load()
+        except (HomeAssistantError, ValueError) as err:
+            _LOGGER.debug("Saved counters ignored: %s", err)
+            return None
+        if not isinstance(stored, dict):
+            return None
+        try:
+            timestamp = float(stored["timestamp"])
+            statistics = {
+                int(port): PortStatistics(
+                    port=int(port),
+                    rx_bytes=int(values[0]),
+                    tx_bytes=int(values[1]),
+                    crc_errors=int(values[2]),
+                )
+                for port, values in stored["statistics"].items()
+            }
+        except KeyError, TypeError, ValueError, IndexError, AttributeError:
+            return None
+        age = switch.timestamp - timestamp
+        if age <= 0 or age > MAX_RESTORED_AGE.total_seconds():
+            return None
+        return SwitchData(switch.info, {}, statistics, timestamp=timestamp)
+
+    async def _async_save_counters(self, switch: SwitchData) -> None:
+        """Keep the counters of the last reading on disk."""
+        await self._store.async_save(
+            {
+                "timestamp": switch.timestamp,
+                "statistics": {
+                    str(port): [stat.rx_bytes, stat.tx_bytes, stat.crc_errors]
+                    for port, stat in switch.statistics.items()
+                },
+            }
+        )
 
     def _mark_success(self) -> None:
         self._auth_failures = 0
@@ -167,6 +227,7 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
 
         previous = self.data.switch if self.data else None
         self._mark_success()
+        await self._async_save_counters(switch)
         return JGS524PEData(switch=switch, rates=compute_rates(previous, switch))
 
     @property

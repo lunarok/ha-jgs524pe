@@ -114,6 +114,53 @@ async def test_traffic_rates(
     assert float(_state(hass, "sensor", "port_1_total_rate").state) == 3.0
 
 
+async def test_rates_survive_a_reload(
+    hass: HomeAssistant,
+    fake: FakeSwitch,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The counters are kept on disk: rates are known right after a reload."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry, options={"traffic_ports": ["1"]}
+    )
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "port_1_rx_rate").state == "unknown"
+
+    freezer.tick(timedelta(seconds=60))
+    fake.ports[1]["rx"] += 7_500_000  # 60 Mbit in 60 s = 1 Mbit/s
+    fake.ports[1]["tx"] += 15_000_000
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert float(_state(hass, "sensor", "port_1_rx_rate").state) == 1.0
+    assert float(_state(hass, "sensor", "port_1_tx_rate").state) == 2.0
+
+
+async def test_old_counters_are_not_used(
+    hass: HomeAssistant,
+    fake: FakeSwitch,
+    config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Counters saved more than an hour ago give no rate."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry, options={"traffic_ports": ["1"]}
+    )
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    freezer.tick(timedelta(hours=2))
+    fake.ports[1]["rx"] += 7_500_000
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor", "port_1_rx_rate").state == "unknown"
+
+
 async def test_disable_and_enable_a_port(
     hass: HomeAssistant, fake: FakeSwitch, init_integration: MockConfigEntry
 ) -> None:
