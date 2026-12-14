@@ -36,9 +36,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> bool:
     """Set up a switch from a config entry."""
     client = JGS524PEClient(entry.data[CONF_HOST], entry.data[CONF_PASSWORD])
+    # One admin session for the model check and the first reading.
     try:
-        info = await client.async_get_info()
-        spec = check_model(info)
+        switch = await client.async_get_data()
+        spec = check_model(switch.info)
     except JGS524PEError as err:
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
@@ -46,6 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> 
             translation_placeholders={"error": type(err).__name__},
         ) from err
 
+    info = switch.info
     coordinator = JGS524PECoordinator(hass, entry, client, spec)
 
     device = dr.async_get(hass).async_get_or_create(
@@ -60,8 +62,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> 
         configuration_url=client.base_url,
     )
     coordinator.main_device_id = device.id
-
-    await coordinator.async_config_entry_first_refresh()
+    coordinator.async_set_first_data(switch)
     entry.runtime_data = coordinator
 
     _async_enable_traffic_entities(hass, entry)

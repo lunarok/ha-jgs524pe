@@ -1,23 +1,38 @@
+<p align="center"><img src="custom_components/jgs524pe/brand/logo.png" alt="JGS524PE for Home Assistant" width="320"></p>
+
 # Netgear JGS524PE for Home Assistant
 
 🇫🇷 [Lire en français](README.fr.md)
 
 Custom integration (HACS) for the **Netgear JGS524PE** switch (24 Gigabit ports,
-12 PoE), driven through its web interface: link and speed of each port, CRC
-errors, traffic, enabling or disabling a port, with a Lovelace card.
+12 PoE), driven through its web interface, without any cloud.
 
-> ⚠️ **Work in progress.** The current releases only set up the repository and its
-> CI. The first usable version will be **0.1.0**.
+- Link, speed and CRC errors of every port; traffic per port in Mbit/s.
+- Enable or disable a port from Home Assistant, with **protected ports** that
+  can never be disabled (the port of Home Assistant, of the router…).
+- Actions to switch several ports at once and to get the port list for
+  templates and scripts.
+- Respects the switch: one admin session at a time, always logged out, one-hour
+  pause after a refused login so that the account is never locked.
+- Configuration from the UI, English and French.
 
 This project is not affiliated with, endorsed by or sponsored by NETGEAR.
+
+## Documentation
+
+1. [Installation](docs/en/installation.md)
+2. [Configuration](docs/en/configuration.md)
+3. [Entities](docs/en/entities.md)
+4. [Actions](docs/en/actions.md)
+5. [Troubleshooting and FAQ](docs/en/troubleshooting.md)
 
 ## Roadmap
 
 1. **0.1**: switch client, configuration from the UI, port and switch entities,
-   port switches with protected ports, `set_port_state` and `get_ports` actions,
-   diagnostics, icon, translations (en, fr) and documentation.
+   port switches with protected ports, actions, diagnostics, icon, translations
+   and documentation.
 2. **0.2**: Lovelace card (front panel, port list, traffic chart).
-3. **0.3**: degraded link sensor, byte counters, clear counters, restart, port name.
+3. **0.3**: degraded link sensor, clear counters, restart, port name.
 
 ## Contributing
 

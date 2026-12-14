@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import (
     ConfigEntryAuthFailed,
     HomeAssistantError,
@@ -115,6 +115,20 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
         """All the ports of the switch."""
         return range(1, self.spec.ports + 1)
 
+    @callback
+    def async_set_first_data(self, switch: SwitchData) -> None:
+        """Use the reading made at setup as the first data."""
+        self._mark_success()
+        self.async_set_updated_data(JGS524PEData(switch=switch))
+
+    def _mark_success(self) -> None:
+        self._auth_failures = 0
+        self.last_error = ERROR_NONE
+        self.last_success = dt_util.utcnow()
+        self.next_attempt = None
+        self.connected = True
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+
     async def _async_update_data(self) -> JGS524PEData:
         try:
             switch = await self.client.async_get_data()
@@ -139,12 +153,7 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
             return self._handle_failure(ERROR_UNKNOWN, err)
 
         previous = self.data.switch if self.data else None
-        self._auth_failures = 0
-        self.last_error = ERROR_NONE
-        self.last_success = dt_util.utcnow()
-        self.next_attempt = None
-        self.connected = True
-        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+        self._mark_success()
         return JGS524PEData(switch=switch, rates=compute_rates(previous, switch))
 
     @property

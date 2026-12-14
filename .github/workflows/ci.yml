@@ -65,8 +65,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The icon and logo come with the "icon, translations and docs" release.
-          ignore: brands
 
   frontend:
     name: Card (build and test)
