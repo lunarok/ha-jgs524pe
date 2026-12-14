@@ -8,6 +8,8 @@ Intégration personnalisée (HACS) pour le switch **Netgear JGS524PE** (24 ports
 Gigabit, dont 12 PoE), pilotée par son interface web, sans cloud.
 
 - Lien, vitesse et erreurs CRC de chaque port ; débits par port en Mbit/s.
+- Vitesse attendue par port, avec un capteur de **lien dégradé** quand un
+  appareil se connecte moins vite que prévu ou pas du tout.
 - Activation ou coupure d'un port depuis Home Assistant, avec des **ports
   protégés** qu'on ne peut jamais couper (celui de Home Assistant, du routeur…).
 - Actions pour commander plusieurs ports d'un coup et obtenir la liste des ports
@@ -36,8 +38,10 @@ Ce projet n'est ni affilié à NETGEAR, ni approuvé ou soutenu par NETGEAR.
    ports et du switch, interrupteurs de port avec ports protégés, actions,
    diagnostics, icône, traductions et documentation.
 2. **0.2** : carte Lovelace (face avant, liste des ports, graphique des débits).
-3. **0.3** : capteur de lien dégradé, effacement des compteurs, redémarrage, nom
-   de port.
+3. **0.3** : vitesse attendue par port et capteur de lien dégradé.
+4. **Ensuite** : effacement des compteurs, redémarrage du switch et écriture des
+   noms de port, une fois leurs formulaires confirmés sur le switch ; autres
+   modèles de la famille.
 
 ## Contribuer
 

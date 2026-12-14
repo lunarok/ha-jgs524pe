@@ -33,6 +33,7 @@ Open the integration and choose **Configure**.
 | Reading interval | 5 min | Minutes between two readings (1 to 60). A short interval logs you out of the web interface more often. |
 | Protected ports | none | Ports that can never be disabled from Home Assistant. Choose at least the port of the Home Assistant server and the port of your router: disabling them would cut Home Assistant off the network. They get no switch, and the `set_port_state` action refuses them. |
 | Traffic ports | none | Ports whose traffic sensors (received, sent, total) are enabled. The traffic sensors of the other ports exist but are disabled; you can enable any of them by hand. |
+| Expected speeds | none | In the collapsible **Expected speeds** section: the ports whose device should link at 1 Gbit/s, 100 Mbit/s or 10 Mbit/s. Each port listed gets a **Degraded link** sensor, and the card colours it orange (slower than expected) or red (no link). A port can only be in one list. |
 
 The integration reloads when you save the options.
 

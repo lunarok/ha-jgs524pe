@@ -13,6 +13,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import (
     NumberSelector,
@@ -37,11 +38,13 @@ from .api import (
     check_model,
 )
 from .const import (
+    CONF_EXPECTED_SPEEDS,
     CONF_PROTECTED_PORTS,
     CONF_SCAN_INTERVAL,
     CONF_TRAFFIC_PORTS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    EXPECTED_SPEEDS,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
 )
@@ -184,16 +187,32 @@ class JGS524PEConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+def expected_speed_key(speed: int) -> str:
+    """Option key of the ports expected at a speed."""
+    return f"ports_{speed}"
+
+
 class JGS524PEOptionsFlow(OptionsFlowWithReload):
-    """Polling, protected ports and traffic ports."""
+    """Polling, protected ports, traffic ports and expected speeds."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show the options."""
+        errors: dict[str, str] = {}
         if user_input is not None:
             user_input[CONF_SCAN_INTERVAL] = int(user_input[CONF_SCAN_INTERVAL])
-            return self.async_create_entry(data=user_input)
+            speeds = user_input.get(CONF_EXPECTED_SPEEDS, {})
+            seen: set[str] = set()
+            twice: set[str] = set()
+            for speed in EXPECTED_SPEEDS:
+                ports = set(speeds.get(expected_speed_key(speed), []))
+                twice |= seen & ports
+                seen |= ports
+            if twice:
+                errors["base"] = "expected_speed_twice"
+            else:
+                return self.async_create_entry(data=user_input)
 
         entry: JGS524PEConfigEntry = self.config_entry
         count = entry.runtime_data.spec.ports if hasattr(entry, "runtime_data") else 24
@@ -218,9 +237,23 @@ class JGS524PEOptionsFlow(OptionsFlowWithReload):
                 ),
                 vol.Optional(CONF_PROTECTED_PORTS, default=[]): port_selector,
                 vol.Optional(CONF_TRAFFIC_PORTS, default=[]): port_selector,
+                vol.Required(CONF_EXPECTED_SPEEDS): section(
+                    vol.Schema(
+                        {
+                            vol.Optional(
+                                expected_speed_key(speed), default=[]
+                            ): port_selector
+                            for speed in EXPECTED_SPEEDS
+                        }
+                    ),
+                    {"collapsed": not entry.options.get(CONF_EXPECTED_SPEEDS)},
+                ),
             }
         )
         return self.async_show_form(
             step_id="init",
-            data_schema=self.add_suggested_values_to_schema(schema, entry.options),
+            data_schema=self.add_suggested_values_to_schema(
+                schema, user_input or entry.options
+            ),
+            errors=errors,
         )

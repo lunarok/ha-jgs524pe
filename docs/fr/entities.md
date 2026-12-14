@@ -10,6 +10,7 @@ au switch). Les noms d'entités ci-dessous sont précédés du nom de l'appareil
 | Entité | Type | Activée par défaut | Remarques |
 |---|---|---|---|
 | Lien | Capteur binaire (connectivité) | oui | Attributs `speed` (Mbit/s) et `setting` (`Auto`, `Disable`…). |
+| Lien dégradé | Capteur binaire (problème) | ports avec une vitesse attendue seulement | Activé quand le port n'a pas de lien ou se connecte moins vite que sa vitesse attendue (voir les options). Désactivé pour un port coupé. Attributs `expected_speed` et `speed`. |
 | Vitesse | Capteur, Mbit/s | oui | Vitesse négociée : 10, 100 ou 1000 ; 0 sans lien. |
 | Port activé | Interrupteur (configuration) | oui | Éteint = port coupé (`Disable`), allumé = `Auto`. Absent pour les ports protégés. Couper un port ne coupe pas son alimentation PoE. |
 | Erreurs CRC | Capteur (diagnostic), total croissant | oui | Compteur du switch ; il repart de 0 au redémarrage du switch. |

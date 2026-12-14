@@ -51,10 +51,16 @@ ports:
     setting: Auto
     enabled: true
     protected: false
+    expected_speed: 1000
+    degraded: false
     crc: 0
     rx_mbps: 1.25
     tx_mbps: 0.4
 ```
+
+`expected_speed` est la vitesse attendue réglée dans les options (`null` sans
+vitesse attendue) et `degraded` l'état du capteur **Lien dégradé** (`null` sans
+vitesse attendue).
 
 Exemple : un capteur modèle qui compte les ports plus lents que 1 Gbit/s,
 rafraîchi toutes les 5 minutes.

@@ -2,6 +2,7 @@
   "entity": {
     "binary_sensor": {
       "link": { "default": "mdi:ethernet", "state": { "off": "mdi:ethernet-off" } },
+      "degraded": { "default": "mdi:speedometer-slow", "state": { "off": "mdi:speedometer" } },
       "connection": { "default": "mdi:lan-connect", "state": { "off": "mdi:lan-disconnect" } }
     },
     "button": {

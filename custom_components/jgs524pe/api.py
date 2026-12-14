@@ -169,6 +169,16 @@ class PortRates:
         return round(self.rx_mbps + self.tx_mbps, 3)
 
 
+def link_degraded(status: PortStatus, expected_speed: int) -> bool:
+    """Tell whether an enabled port links slower than expected, or not at all.
+
+    A disabled port is never degraded: it was turned off on purpose.
+    """
+    if not status.enabled:
+        return False
+    return not status.link or status.speed < expected_speed
+
+
 def hash_password(password: str) -> str:
     """Hash the password like the JavaScript of login.htm.
 

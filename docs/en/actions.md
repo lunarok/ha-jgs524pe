@@ -49,10 +49,16 @@ ports:
     setting: Auto
     enabled: true
     protected: false
+    expected_speed: 1000
+    degraded: false
     crc: 0
     rx_mbps: 1.25
     tx_mbps: 0.4
 ```
+
+`expected_speed` is the expected speed set in the options (`null` without one)
+and `degraded` the state of the **Degraded link** sensor (`null` without an
+expected speed).
 
 Example: a template sensor counting ports slower than 1 Gbit/s, refreshed every
 5 minutes.

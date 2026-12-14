@@ -46,8 +46,8 @@ compact: false
   | Grey | Nothing connected |
   | Striped | Port disabled |
 
-  The orange and red states need an expected speed per port (version 0.3). A
-  red dot on a port means CRC errors.
+  The orange and red states need an expected speed per port (integration
+  options, **Expected speeds**). A red dot on a port means CRC errors.
 - **Port details**: select a port (on the front panel or in the list) to see
   its name, speed, setting, CRC errors and traffic, with a button to disable
   or enable it after a confirmation. The button is hidden for protected ports.
