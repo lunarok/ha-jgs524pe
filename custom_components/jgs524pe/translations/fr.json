@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un switch Netgear JGS524PE",
+        "description": "Le switch n'accepte qu'une session d'administration à la fois : pendant un relevé de Home Assistant, l'interface web peut vous déconnecter, et inversement. [Documentation]({docs_fr})",
+        "data": {
+          "host": "Hôte",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "host": "Adresse IP ou nom d'hôte du switch, par exemple 192.0.2.10.",
+          "password": "Mot de passe de l'interface web du switch. Il n'est jamais écrit dans le journal."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouveau mot de passe",
+        "description": "Le switch {host} refuse le mot de passe à chaque essai. Saisissez le mot de passe actuel de son interface web.",
+        "data": {
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "password": "Mot de passe de l'interface web du switch. Il n'est jamais écrit dans le journal."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier l'adresse du switch",
+        "description": "Modifiez l'adresse ou le mot de passe. Il doit s'agir du même switch (même adresse MAC).",
+        "data": {
+          "host": "Hôte",
+          "password": "Mot de passe"
+        },
+        "data_description": {
+          "host": "Adresse IP ou nom d'hôte du switch, par exemple 192.0.2.10.",
+          "password": "Mot de passe de l'interface web du switch. Il n'est jamais écrit dans le journal."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Le switch ne répond pas. Vérifiez l'adresse et que Home Assistant peut le joindre.",
+      "invalid_auth": "Le switch a refusé la connexion : mot de passe incorrect, ou une autre session d'administration est ouverte (fermez la page web du switch et réessayez).",
+      "unsupported_model": "Ce switch n'est pas un modèle pris en charge (seul le JGS524PE pour l'instant).",
+      "unknown": "Réponse inattendue du switch, voir le journal."
+    },
+    "abort": {
+      "already_configured": "Ce switch est déjà configuré.",
+      "reauth_successful": "Le mot de passe a été mis à jour.",
+      "reconfigure_successful": "Le switch a été mis à jour.",
+      "wrong_switch": "C'est un autre switch (adresse MAC différente). Ajoutez-le plutôt comme nouveau switch."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options du switch",
+        "data": {
+          "scan_interval": "Intervalle de relevé",
+          "protected_ports": "Ports protégés",
+          "traffic_ports": "Ports avec débits"
+        },
+        "data_description": {
+          "scan_interval": "Minutes entre deux relevés (1 à 60, 5 par défaut). Chaque relevé ouvre l'unique session d'administration du switch quelques secondes : un intervalle court vous déconnecte plus souvent de l'interface web.",
+          "protected_ports": "Ports qu'on ne peut jamais couper depuis Home Assistant, par exemple celui du serveur Home Assistant et celui du routeur. Ils n'ont pas d'interrupteur, et l'action les refuse.",
+          "traffic_ports": "Ports dont les capteurs de débit (reçu, envoyé, total) sont activés. Les autres ports les gardent désactivés ; vous pouvez les activer à la main."
+        }
+      }
+    }
+  },
+  "device": {
+    "port": {
+      "name": "Port {port}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "link": {
+        "name": "Lien",
+        "state_attributes": {
+          "speed": {
+            "name": "Vitesse"
+          },
+          "setting": {
+            "name": "Réglage"
+          }
+        }
+      },
+      "connection": {
+        "name": "Connexion"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Relire maintenant"
+      }
+    },
+    "sensor": {
+      "speed": {
+        "name": "Vitesse"
+      },
+      "crc_errors": {
+        "name": "Erreurs CRC"
+      },
+      "rx_rate": {
+        "name": "Débit reçu"
+      },
+      "tx_rate": {
+        "name": "Débit envoyé"
+      },
+      "total_rate": {
+        "name": "Débit total"
+      },
+      "rx_bytes": {
+        "name": "Données reçues"
+      },
+      "tx_bytes": {
+        "name": "Données envoyées"
+      },
+      "connected_ports": {
+        "name": "Ports connectés",
+        "unit_of_measurement": "ports"
+      },
+      "crc_errors_total": {
+        "name": "Erreurs CRC",
+        "state_attributes": {
+          "ports_with_errors": {
+            "name": "Ports en erreur"
+          }
+        }
+      },
+      "last_error": {
+        "name": "Dernière erreur",
+        "state": {
+          "none": "Aucune",
+          "cannot_connect": "Switch injoignable",
+          "invalid_auth": "Connexion refusée",
+          "invalid_response": "Page inattendue",
+          "paused": "En pause après un refus de connexion",
+          "unknown": "Erreur inconnue"
+        }
+      },
+      "next_attempt": {
+        "name": "Prochaine tentative de connexion"
+      }
+    },
+    "switch": {
+      "port_enabled": {
+        "name": "Port activé"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Le switch refuse le mot de passe à chaque essai."
+    },
+    "setup_failed": {
+      "message": "Lecture du switch impossible ({error}) ; Home Assistant réessaiera."
+    },
+    "update_cannot_connect": {
+      "message": "Le switch ne répond pas."
+    },
+    "update_invalid_auth": {
+      "message": "Le switch a refusé la connexion ; nouvel essai dans une heure."
+    },
+    "update_invalid_response": {
+      "message": "Le switch a renvoyé une page inattendue."
+    },
+    "update_paused": {
+      "message": "Connexion en pause après un refus du switch."
+    },
+    "update_unknown": {
+      "message": "Erreur inattendue pendant le relevé du switch."
+    },
+    "invalid_ports": {
+      "message": "Ports invalides : {ports}. Le switch a les ports 1 à {count}."
+    },
+    "protected_port": {
+      "message": "Les ports {ports} sont protégés et ne peuvent pas être coupés depuis Home Assistant (voir les options)."
+    },
+    "command_paused": {
+      "message": "Le switch a refusé une connexion récemment ; les commandes sont en pause jusqu'à {until}."
+    },
+    "command_failed": {
+      "message": "Le switch n'a pas appliqué le changement aux ports {ports}."
+    },
+    "command_error": {
+      "message": "La commande a échoué ({error})."
+    },
+    "invalid_device": {
+      "message": "L'appareil {device_id} n'est pas un switch Netgear JGS524PE chargé."
+    }
+  },
+  "issues": {
+    "login_paused": {
+      "title": "Netgear JGS524PE : connexion en pause",
+      "description": "Le switch {host} a refusé la connexion : Home Assistant attend jusqu'à {until} avant de réessayer, pour ne pas bloquer le compte. Causes habituelles : la page web du switch est ouverte dans un navigateur (une seule session d'administration à la fois), ou le mot de passe a changé. Fermez la page web ; si le mot de passe a changé, ouvrez l'intégration et reconfigurez-la. Ce message disparaît après le prochain relevé réussi."
+    }
+  },
+  "services": {
+    "set_port_state": {
+      "name": "Activer ou couper des ports",
+      "description": "Active (Auto) ou coupe des ports du switch en un seul envoi, puis vérifie le résultat. Les ports protégés ne peuvent pas être coupés.",
+      "fields": {
+        "device_id": {
+          "name": "Switch",
+          "description": "Le switch (ou l'un de ses ports)."
+        },
+        "ports": {
+          "name": "Ports",
+          "description": "Numéros des ports."
+        },
+        "enabled": {
+          "name": "Activé",
+          "description": "Activé pour activer les ports, désactivé pour les couper."
+        }
+      }
+    },
+    "get_ports": {
+      "name": "Lire les ports",
+      "description": "Renvoie la liste des ports avec leur nom, lien, vitesse, réglage, erreurs CRC et débits, d'après le dernier relevé.",
+      "fields": {
+        "device_id": {
+          "name": "Switch",
+          "description": "Le switch (ou l'un de ses ports)."
+        }
+      }
+    }
+  }
+}

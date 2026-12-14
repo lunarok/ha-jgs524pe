@@ -288,18 +288,20 @@ class JGS524PEClient:
         *,
         timeout: float = DEFAULT_TIMEOUT,
         session_factory: Callable[[], aiohttp.ClientSession] | None = None,
-        clock: Callable[[], float] = time.time,
-        retry_delay: float = RETRY_DELAY,
-        settle_delay: float = COMMAND_SETTLE_DELAY,
+        clock: Callable[[], float] | None = None,
+        retry_delay: float | None = None,
+        settle_delay: float | None = None,
     ) -> None:
         """Create the client; nothing is sent until a method is called."""
         self.host = host
         self._password = password
         self._timeout = aiohttp.ClientTimeout(total=timeout)
         self._session_factory = session_factory or _new_session
-        self._clock = clock
-        self._retry_delay = retry_delay
-        self._settle_delay = settle_delay
+        self._clock = clock or _now
+        self._retry_delay = RETRY_DELAY if retry_delay is None else retry_delay
+        self._settle_delay = (
+            COMMAND_SETTLE_DELAY if settle_delay is None else settle_delay
+        )
         self._lock = asyncio.Lock()
         self.backoff_until: float | None = None
 
@@ -361,6 +363,10 @@ class JGS524PEClient:
 
     def _admin_session(self) -> _AdminSession:
         return _AdminSession(self)
+
+
+def _now() -> float:
+    return time.time()
 
 
 def _new_session() -> aiohttp.ClientSession:

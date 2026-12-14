@@ -1,0 +1,31 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "link": { "default": "mdi:ethernet", "state": { "off": "mdi:ethernet-off" } },
+      "connection": { "default": "mdi:lan-connect", "state": { "off": "mdi:lan-disconnect" } }
+    },
+    "button": {
+      "refresh": { "default": "mdi:refresh" }
+    },
+    "sensor": {
+      "speed": { "default": "mdi:speedometer" },
+      "crc_errors": { "default": "mdi:alert-circle-outline" },
+      "rx_rate": { "default": "mdi:download-network" },
+      "tx_rate": { "default": "mdi:upload-network" },
+      "total_rate": { "default": "mdi:swap-vertical" },
+      "rx_bytes": { "default": "mdi:download" },
+      "tx_bytes": { "default": "mdi:upload" },
+      "connected_ports": { "default": "mdi:lan" },
+      "crc_errors_total": { "default": "mdi:alert-circle-outline" },
+      "last_error": { "default": "mdi:alert-outline" },
+      "next_attempt": { "default": "mdi:timer-sand" }
+    },
+    "switch": {
+      "port_enabled": { "default": "mdi:ethernet", "state": { "off": "mdi:ethernet-off" } }
+    }
+  },
+  "services": {
+    "set_port_state": { "service": "mdi:ethernet" },
+    "get_ports": { "service": "mdi:format-list-bulleted" }
+  }
+}
