@@ -1,0 +1,67 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version bump
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python .github/scripts/check_version.py custom_components/jgs524pe/manifest.json
+
+  release-notes:
+    name: Release notes (English, Français)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python .github/scripts/release_notes.py check
+
+  no-claude-links:
+    name: No Claude link
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the title, the body, the commits and the files
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          dir="$RUNNER_TEMP/texts"
+          mkdir -p "$dir"
+          printf '%s\n' "$PR_TITLE" > "$dir/title"
+          printf '%s\n' "$PR_BODY" > "$dir/body"
+          git log --format='commit %H%n%B' "$BASE_SHA..$HEAD_SHA" > "$dir/commits"
+          args=("PR title=$dir/title" "PR body=$dir/body" "Commit messages=$dir/commits")
+          while IFS= read -r -d '' file; do
+            args+=("$file=$file")
+          done < <(git ls-files -z)
+          python .github/scripts/check_no_claude_links.py "${args[@]}"

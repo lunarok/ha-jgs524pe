@@ -1,0 +1,96 @@
+name: Release
+
+# Builds the card, attaches jgs524pe.zip (HACS zip_release), publishes the
+# release and adds its notes to CHANGELOG.md.
+# Called by release-on-merge.yml, or run by a release published by hand.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (v<version>)
+        required: true
+        type: string
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (v<version>) to rebuild
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check that the tag matches the manifest
+        run: python .github/scripts/check_version.py custom_components/jgs524pe/manifest.json --tag "$TAG"
+
+      - id: card
+        run: |
+          if [ -f frontend/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.card.outputs.present == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.card.outputs.present == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build jgs524pe.zip
+        run: |
+          cd custom_components/jgs524pe
+          find . -name '__pycache__' -prune -exec rm -rf {} +
+          zip -r "$GITHUB_WORKSPACE/jgs524pe.zip" . -x '*.pyc'
+      - name: Attach the zip and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" jgs524pe.zip --clobber
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "true" ]; then
+            gh release edit "$TAG" --draft=false --latest
+          fi
+
+      - name: Add the release notes to CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=1 origin main
+          git checkout -B changelog FETCH_HEAD
+          gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+          date=$(gh release view "$TAG" --json publishedAt --jq '.publishedAt[:10]')
+          python .github/scripts/release_notes.py changelog CHANGELOG.md "${TAG#v}" "$date" "$RUNNER_TEMP/notes.md"
+          if git diff --quiet; then
+            echo "CHANGELOG.md already has $TAG."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "docs: changelog for $TAG [skip ci]"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            sleep $((attempt * 5))
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            python .github/scripts/release_notes.py changelog CHANGELOG.md "${TAG#v}" "$date" "$RUNNER_TEMP/notes.md"
+            git commit -am "docs: changelog for $TAG [skip ci]" || exit 0
+          done
+          exit 1

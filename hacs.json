@@ -1,0 +1,7 @@
+{
+  "name": "Netgear JGS524PE",
+  "homeassistant": "2026.10.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "jgs524pe.zip"
+}
