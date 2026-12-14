@@ -25,6 +25,11 @@ REAUTH_AFTER_FAILURES: Final = 3
 
 ISSUE_LOGIN_PAUSED: Final = "login_paused"
 
+# Last counters kept on disk, so that rates survive a reload or a restart.
+STORAGE_VERSION: Final = 1
+# Counters older than this are not used to compute rates after a restart.
+MAX_RESTORED_AGE: Final = timedelta(hours=1)
+
 ATTR_PORTS: Final = "ports"
 ATTR_ENABLED: Final = "enabled"
 ATTR_DEVICE_ID: Final = "device_id"

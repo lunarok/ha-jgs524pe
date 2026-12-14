@@ -14,7 +14,7 @@ The integration creates one device for the switch and one device per port
 | Speed | Sensor, Mbit/s | yes | Negotiated speed: 10, 100 or 1000; 0 without link. |
 | Port enabled | Switch (configuration) | yes | Off = port disabled (`Disable`), on = `Auto`. Not created for protected ports. Disabling a port does not cut its PoE power. |
 | CRC errors | Sensor (diagnostic), total increasing | yes | Counter of the switch; it goes back to 0 when the switch restarts. |
-| Received rate, Sent rate, Total rate | Sensor, Mbit/s | traffic ports only | Computed between two readings. Unknown on the first reading and after a counter reset. |
+| Received rate, Sent rate, Total rate | Sensor, Mbit/s | traffic ports only | Computed between two readings. The last counters are kept on disk, so rates are known right after a reload or a restart of Home Assistant (if the last reading is less than one hour old). Unknown on the very first reading and after a counter reset. |
 | Received data, Sent data | Sensor, data size, total increasing | no | Byte counters of the switch, for statistics or the energy-style dashboards. |
 
 ## Switch

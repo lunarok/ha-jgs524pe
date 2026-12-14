@@ -10,12 +10,23 @@ from homeassistant.helpers import (
     device_registry as dr,
     entity_registry as er,
 )
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from .api import JGS524PEClient, JGS524PEError, check_model
 from .card import async_register_card
-from .const import CONF_TRAFFIC_PORTS, DOMAIN, MANUFACTURER, TRAFFIC_KEYS
-from .coordinator import JGS524PEConfigEntry, JGS524PECoordinator
+from .const import (
+    CONF_TRAFFIC_PORTS,
+    DOMAIN,
+    MANUFACTURER,
+    STORAGE_VERSION,
+    TRAFFIC_KEYS,
+)
+from .coordinator import (
+    JGS524PEConfigEntry,
+    JGS524PECoordinator,
+    counters_storage_key,
+)
 from .services import async_setup_services
 from .websocket import async_setup_websocket
 
@@ -66,7 +77,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> 
         configuration_url=client.base_url,
     )
     coordinator.main_device_id = device.id
-    coordinator.async_set_first_data(switch)
+    await coordinator.async_set_first_data(switch)
     entry.runtime_data = coordinator
 
     _async_enable_traffic_entities(hass, entry)
@@ -77,6 +88,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: JGS524PEConfigEntry) -> None:
+    """Delete the saved counters of a removed switch."""
+    await Store(
+        hass, STORAGE_VERSION, counters_storage_key(entry.entry_id)
+    ).async_remove()
 
 
 def _async_enable_traffic_entities(
