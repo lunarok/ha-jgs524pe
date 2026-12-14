@@ -64,6 +64,8 @@ and loads it as a frontend module; the card reads its data from the
   translations, hassfest, HACS validation, card build and tests (once
   `frontend/package.json` exists).
 - `pr-checks.yml`: version bump, bilingual release notes, no Claude link.
+  Dependabot pull requests skip the first two and make no release: their
+  updates ship with the next release.
 - `release-on-merge.yml`: on a merged PR, tags `v<version>`, drafts the release
   with the PR notes and calls `release.yml`.
 - `release.yml` (reusable, also runs on a release published by hand): checks
