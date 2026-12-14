@@ -13,8 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Dependabot pull requests are not releases: their updates ship with the
+  # next release, so they skip the version bump and release notes checks.
   version:
     name: Version bump
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -28,6 +31,7 @@ jobs:
 
   release-notes:
     name: Release notes (English, Français)
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -38,7 +38,8 @@ This project is not affiliated with, endorsed by or sponsored by NETGEAR.
    and documentation.
 2. **0.2**: Lovelace card (front panel, port list, traffic chart).
 3. **0.3**: expected speed per port and degraded link sensor.
-4. **Next**: clear the counters, restart the switch and write port names, once
+4. **1.0**: first stable release.
+5. **Next**: clear the counters, restart the switch and write port names, once
    their forms are confirmed on the switch; other models of the family.
 
 ## Contributing

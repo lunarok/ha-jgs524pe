@@ -39,7 +39,8 @@ Ce projet n'est ni affilié à NETGEAR, ni approuvé ou soutenu par NETGEAR.
    diagnostics, icône, traductions et documentation.
 2. **0.2** : carte Lovelace (face avant, liste des ports, graphique des débits).
 3. **0.3** : vitesse attendue par port et capteur de lien dégradé.
-4. **Ensuite** : effacement des compteurs, redémarrage du switch et écriture des
+4. **1.0** : première version stable.
+5. **Ensuite** : effacement des compteurs, redémarrage du switch et écriture des
    noms de port, une fois leurs formulaires confirmés sur le switch ; autres
    modèles de la famille.
 
