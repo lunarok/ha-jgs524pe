@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Ajouter un switch Netgear JGS524PE",
-        "description": "Le switch n'accepte qu'une session d'administration à la fois : pendant un relevé de Home Assistant, l'interface web peut vous déconnecter, et inversement. [Documentation](https://github.com/lunarok/ha-jgs524pe/blob/main/docs/fr/configuration.md)",
+        "description": "Le switch n'accepte qu'une session d'administration à la fois : pendant un relevé de Home Assistant, l'interface web peut vous déconnecter, et inversement. [Documentation]({docs_fr})",
         "data": {
           "host": "Hôte",
           "password": "Mot de passe"

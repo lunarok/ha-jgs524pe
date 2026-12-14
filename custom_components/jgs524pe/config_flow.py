@@ -49,6 +49,14 @@ from .coordinator import JGS524PEConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
+DOCS_URL = (
+    "https://github.com/lunarok/ha-jgs524pe/blob/main/docs/{lang}/configuration.md"
+)
+DOCS_PLACEHOLDERS = {
+    "docs_en": DOCS_URL.format(lang="en"),
+    "docs_fr": DOCS_URL.format(lang="fr"),
+}
+
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
@@ -109,6 +117,7 @@ class JGS524PEConfigFlow(ConfigFlow, domain=DOMAIN):
                 ),
                 user_input,
             ),
+            description_placeholders=DOCS_PLACEHOLDERS,
             errors=errors,
         )
 

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Add a Netgear JGS524PE switch",
-        "description": "The switch accepts only one admin session at a time: while Home Assistant reads it, the web interface may log you out, and the other way round. [Documentation](https://github.com/lunarok/ha-jgs524pe/blob/main/docs/en/configuration.md)",
+        "description": "The switch accepts only one admin session at a time: while Home Assistant reads it, the web interface may log you out, and the other way round. [Documentation]({docs_en})",
         "data": {
           "host": "Host",
           "password": "Password"
