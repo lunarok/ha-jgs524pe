@@ -15,6 +15,8 @@ Gigabit, dont 12 PoE), pilotée par son interface web, sans cloud.
 - Respect du switch : une seule session d'administration à la fois, toujours
   déconnectée, pause d'une heure après un refus de connexion pour ne jamais
   bloquer le compte.
+- Une carte Lovelace, chargée automatiquement : face avant du switch, liste
+  des ports et graphique des débits sur 24 h.
 - Configuration depuis l'interface, en anglais et en français.
 
 Ce projet n'est ni affilié à NETGEAR, ni approuvé ou soutenu par NETGEAR.
@@ -25,7 +27,8 @@ Ce projet n'est ni affilié à NETGEAR, ni approuvé ou soutenu par NETGEAR.
 2. [Configuration](docs/fr/configuration.md)
 3. [Entités](docs/fr/entities.md)
 4. [Actions](docs/fr/actions.md)
-5. [Dépannage et FAQ](docs/fr/troubleshooting.md)
+5. [Carte Lovelace](docs/fr/card.md)
+6. [Dépannage et FAQ](docs/fr/troubleshooting.md)
 
 ## Feuille de route
 

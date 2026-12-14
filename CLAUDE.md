@@ -49,7 +49,14 @@ pip install -r requirements_test.txt
 ruff check . && ruff format --check .
 python -m pytest -q
 python .github/scripts/check_translations.py custom_components/jgs524pe en fr
+cd frontend && npm ci && npm test && npm run build   # card (Lit + TypeScript)
 ```
+
+The card sources live in `frontend/src`; `npm run build` bundles them into
+`custom_components/jgs524pe/www/jgs524pe-card.js`, which is committed (CI checks
+that it matches the sources). The integration serves it from a versioned path
+and loads it as a frontend module; the card reads its data from the
+`jgs524pe/subscribe_ports` websocket command.
 
 ## CI and releases
 

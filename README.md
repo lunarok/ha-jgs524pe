@@ -14,6 +14,8 @@ Custom integration (HACS) for the **Netgear JGS524PE** switch (24 Gigabit ports,
   templates and scripts.
 - Respects the switch: one admin session at a time, always logged out, one-hour
   pause after a refused login so that the account is never locked.
+- A Lovelace card, loaded automatically: front panel of the switch, port list
+  and 24-hour traffic chart.
 - Configuration from the UI, English and French.
 
 This project is not affiliated with, endorsed by or sponsored by NETGEAR.
@@ -24,7 +26,8 @@ This project is not affiliated with, endorsed by or sponsored by NETGEAR.
 2. [Configuration](docs/en/configuration.md)
 3. [Entities](docs/en/entities.md)
 4. [Actions](docs/en/actions.md)
-5. [Troubleshooting and FAQ](docs/en/troubleshooting.md)
+5. [Lovelace card](docs/en/card.md)
+6. [Troubleshooting and FAQ](docs/en/troubleshooting.md)
 
 ## Roadmap
 

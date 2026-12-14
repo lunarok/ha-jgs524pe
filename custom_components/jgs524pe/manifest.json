@@ -1,15 +1,21 @@
 {
   "domain": "jgs524pe",
   "name": "Netgear JGS524PE",
+  "after_dependencies": [
+    "frontend"
+  ],
   "codeowners": [
     "@lunarok"
   ],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": [
+    "http",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/lunarok/ha-jgs524pe",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/lunarok/ha-jgs524pe/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
