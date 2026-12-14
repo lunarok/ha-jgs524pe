@@ -8,6 +8,8 @@ Custom integration (HACS) for the **Netgear JGS524PE** switch (24 Gigabit ports,
 12 PoE), driven through its web interface, without any cloud.
 
 - Link, speed and CRC errors of every port; traffic per port in Mbit/s.
+- Expected speed per port, with a **degraded link** sensor when a device links
+  slower than expected or not at all.
 - Enable or disable a port from Home Assistant, with **protected ports** that
   can never be disabled (the port of Home Assistant, of the router…).
 - Actions to switch several ports at once and to get the port list for
@@ -35,7 +37,9 @@ This project is not affiliated with, endorsed by or sponsored by NETGEAR.
    port switches with protected ports, actions, diagnostics, icon, translations
    and documentation.
 2. **0.2**: Lovelace card (front panel, port list, traffic chart).
-3. **0.3**: degraded link sensor, clear counters, restart, port name.
+3. **0.3**: expected speed per port and degraded link sensor.
+4. **Next**: clear the counters, restart the switch and write port names, once
+   their forms are confirmed on the switch; other models of the family.
 
 ## Contributing
 

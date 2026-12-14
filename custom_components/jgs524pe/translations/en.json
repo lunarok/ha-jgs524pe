@@ -62,8 +62,27 @@
           "scan_interval": "Minutes between two readings (1 to 60, 5 by default). Each reading opens the only admin session of the switch for a few seconds: a short interval logs you out of the web interface more often.",
           "protected_ports": "Ports that can never be disabled from Home Assistant, for example the port of the Home Assistant server and the port of the router. They get no switch, and the action refuses them.",
           "traffic_ports": "Ports whose traffic sensors (received, sent, total) are enabled. The other ports keep them disabled; you can enable them by hand."
+        },
+        "sections": {
+          "expected_speeds": {
+            "name": "Expected speeds",
+            "description": "Link speed expected on each port, to detect a degraded link (device without link, or linked slower). A port listed here gets a \"Degraded link\" sensor.",
+            "data": {
+              "ports_1000": "Ports at 1 Gbit/s",
+              "ports_100": "Ports at 100 Mbit/s",
+              "ports_10": "Ports at 10 Mbit/s"
+            },
+            "data_description": {
+              "ports_1000": "Ports whose device should link at 1000 Mbit/s.",
+              "ports_100": "Ports whose device should link at 100 Mbit/s (cameras, smart plugs…).",
+              "ports_10": "Ports whose device should link at 10 Mbit/s."
+            }
+          }
         }
       }
+    },
+    "error": {
+      "expected_speed_twice": "A port can only have one expected speed."
     }
   },
   "device": {
@@ -81,6 +100,17 @@
           },
           "setting": {
             "name": "Setting"
+          }
+        }
+      },
+      "degraded": {
+        "name": "Degraded link",
+        "state_attributes": {
+          "expected_speed": {
+            "name": "Expected speed"
+          },
+          "speed": {
+            "name": "Speed"
           }
         }
       },

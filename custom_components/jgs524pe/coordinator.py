@@ -32,11 +32,13 @@ from .api import (
     compute_rates,
 )
 from .const import (
+    CONF_EXPECTED_SPEEDS,
     CONF_PROTECTED_PORTS,
     CONF_SCAN_INTERVAL,
     CONF_TRAFFIC_PORTS,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    EXPECTED_SPEEDS,
     ISSUE_LOGIN_PAUSED,
     REAUTH_AFTER_FAILURES,
     STALE_AFTER,
@@ -109,6 +111,17 @@ class JGS524PECoordinator(DataUpdateCoordinator[JGS524PEData]):
     def traffic_ports(self) -> set[int]:
         """Ports whose traffic sensors are enabled by default."""
         return {int(p) for p in self.config_entry.options.get(CONF_TRAFFIC_PORTS, [])}
+
+    @property
+    def expected_speeds(self) -> dict[int, int]:
+        """Expected link speed (Mbit/s) of the ports that have one."""
+        options = self.config_entry.options.get(CONF_EXPECTED_SPEEDS) or {}
+        speeds: dict[int, int] = {}
+        # Slowest first, so that the fastest speed wins if a port is listed twice.
+        for speed in reversed(EXPECTED_SPEEDS):
+            for port in options.get(f"ports_{speed}", []):
+                speeds[int(port)] = speed
+        return speeds
 
     @property
     def port_numbers(self) -> range:

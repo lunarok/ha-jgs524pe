@@ -34,6 +34,7 @@ Ouvrez l'intégration et choisissez **Configurer**.
 | Intervalle de relevé | 5 min | Minutes entre deux relevés (1 à 60). Un intervalle court vous déconnecte plus souvent de l'interface web. |
 | Ports protégés | aucun | Ports qu'on ne peut jamais couper depuis Home Assistant. Choisissez au moins celui du serveur Home Assistant et celui de votre routeur : les couper isolerait Home Assistant du réseau. Ils n'ont pas d'interrupteur, et l'action `set_port_state` les refuse. |
 | Ports avec débits | aucun | Ports dont les capteurs de débit (reçu, envoyé, total) sont activés. Ceux des autres ports existent mais sont désactivés ; vous pouvez en activer à la main. |
+| Vitesses attendues | aucune | Dans la section repliable **Vitesses attendues** : les ports dont l'appareil doit se connecter à 1 Gbit/s, 100 Mbit/s ou 10 Mbit/s. Chaque port listé reçoit un capteur **Lien dégradé**, et la carte le colore en orange (plus lent que prévu) ou en rouge (sans lien). Un port ne peut être que dans une liste. |
 
 L'intégration se recharge à l'enregistrement des options.
 

@@ -13,6 +13,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .api import link_degraded
 from .coordinator import JGS524PEConfigEntry
 from .entity import JGS524PEEntity, JGS524PEPortEntity
 
@@ -22,6 +23,11 @@ LINK = BinarySensorEntityDescription(
     key="link",
     translation_key="link",
     device_class=BinarySensorDeviceClass.CONNECTIVITY,
+)
+DEGRADED = BinarySensorEntityDescription(
+    key="degraded",
+    translation_key="degraded",
+    device_class=BinarySensorDeviceClass.PROBLEM,
 )
 CONNECTION = BinarySensorEntityDescription(
     key="connection",
@@ -41,6 +47,12 @@ async def async_setup_entry(
     entities: list[BinarySensorEntity] = [JGS524PEConnection(coordinator, CONNECTION)]
     entities += [
         JGS524PELink(coordinator, LINK, port) for port in coordinator.port_numbers
+    ]
+    # Only the ports with an expected speed get a degraded link sensor.
+    entities += [
+        JGS524PEDegraded(coordinator, DEGRADED, port)
+        for port in sorted(coordinator.expected_speeds)
+        if port in coordinator.port_numbers
     ]
     async_add_entities(entities)
 
@@ -77,4 +89,30 @@ class JGS524PELink(JGS524PEPortEntity, BinarySensorEntity):
         return {
             "speed": status.speed if status.link else 0,
             "setting": status.setting,
+        }
+
+
+class JGS524PEDegraded(JGS524PEPortEntity, BinarySensorEntity):
+    """A port with an expected speed that links slower, or not at all."""
+
+    @property
+    def expected_speed(self) -> int:
+        """Expected speed of the port, in Mbit/s."""
+        return self.coordinator.expected_speeds.get(self.port, 0)
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return true when the link is missing or slower than expected."""
+        status = self.port_status
+        if status is None:
+            return None
+        return link_degraded(status, self.expected_speed)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Expected and current speed."""
+        status = self.port_status
+        return {
+            "expected_speed": self.expected_speed,
+            "speed": (status.speed if status.link else 0) if status else None,
         }

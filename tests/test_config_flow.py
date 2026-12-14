@@ -11,6 +11,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.jgs524pe.const import (
+    CONF_EXPECTED_SPEEDS,
     CONF_PROTECTED_PORTS,
     CONF_SCAN_INTERVAL,
     CONF_TRAFFIC_PORTS,
@@ -154,6 +155,7 @@ async def test_options(hass: HomeAssistant, init_integration: MockConfigEntry) -
             CONF_SCAN_INTERVAL: 2.0,
             CONF_PROTECTED_PORTS: ["1", "24"],
             CONF_TRAFFIC_PORTS: ["3"],
+            CONF_EXPECTED_SPEEDS: {"ports_1000": ["1"], "ports_100": ["2"]},
         },
     )
     await hass.async_block_till_done()
@@ -162,4 +164,25 @@ async def test_options(hass: HomeAssistant, init_integration: MockConfigEntry) -
         CONF_SCAN_INTERVAL: 2,
         CONF_PROTECTED_PORTS: ["1", "24"],
         CONF_TRAFFIC_PORTS: ["3"],
+        CONF_EXPECTED_SPEEDS: {
+            "ports_1000": ["1"],
+            "ports_100": ["2"],
+            "ports_10": [],
+        },
     }
+
+
+async def test_options_port_expected_twice(
+    hass: HomeAssistant, init_integration: MockConfigEntry
+) -> None:
+    """A port cannot have two expected speeds."""
+    result = await hass.config_entries.options.async_init(init_integration.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_SCAN_INTERVAL: 5,
+            CONF_EXPECTED_SPEEDS: {"ports_1000": ["1", "2"], "ports_100": ["2"]},
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "expected_speed_twice"}

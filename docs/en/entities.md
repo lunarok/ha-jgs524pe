@@ -10,6 +10,7 @@ The integration creates one device for the switch and one device per port
 | Entity | Type | Enabled by default | Notes |
 |---|---|---|---|
 | Link | Binary sensor (connectivity) | yes | Attributes `speed` (Mbit/s) and `setting` (`Auto`, `Disable`…). |
+| Degraded link | Binary sensor (problem) | ports with an expected speed only | On when the port has no link or links slower than its expected speed (see the options). Off for a disabled port. Attributes `expected_speed` and `speed`. |
 | Speed | Sensor, Mbit/s | yes | Negotiated speed: 10, 100 or 1000; 0 without link. |
 | Port enabled | Switch (configuration) | yes | Off = port disabled (`Disable`), on = `Auto`. Not created for protected ports. Disabling a port does not cut its PoE power. |
 | CRC errors | Sensor (diagnostic), total increasing | yes | Counter of the switch; it goes back to 0 when the switch restarts. |

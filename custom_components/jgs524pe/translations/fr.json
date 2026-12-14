@@ -62,8 +62,27 @@
           "scan_interval": "Minutes entre deux relevés (1 à 60, 5 par défaut). Chaque relevé ouvre l'unique session d'administration du switch quelques secondes : un intervalle court vous déconnecte plus souvent de l'interface web.",
           "protected_ports": "Ports qu'on ne peut jamais couper depuis Home Assistant, par exemple celui du serveur Home Assistant et celui du routeur. Ils n'ont pas d'interrupteur, et l'action les refuse.",
           "traffic_ports": "Ports dont les capteurs de débit (reçu, envoyé, total) sont activés. Les autres ports les gardent désactivés ; vous pouvez les activer à la main."
+        },
+        "sections": {
+          "expected_speeds": {
+            "name": "Vitesses attendues",
+            "description": "Vitesse de lien attendue sur chaque port, pour repérer un lien dégradé (appareil sans lien, ou plus lent). Un port listé ici reçoit un capteur « Lien dégradé ».",
+            "data": {
+              "ports_1000": "Ports à 1 Gbit/s",
+              "ports_100": "Ports à 100 Mbit/s",
+              "ports_10": "Ports à 10 Mbit/s"
+            },
+            "data_description": {
+              "ports_1000": "Ports dont l'appareil doit se connecter à 1000 Mbit/s.",
+              "ports_100": "Ports dont l'appareil doit se connecter à 100 Mbit/s (caméras, prises connectées…).",
+              "ports_10": "Ports dont l'appareil doit se connecter à 10 Mbit/s."
+            }
+          }
         }
       }
+    },
+    "error": {
+      "expected_speed_twice": "Un port ne peut avoir qu'une seule vitesse attendue."
     }
   },
   "device": {
@@ -81,6 +100,17 @@
           },
           "setting": {
             "name": "Réglage"
+          }
+        }
+      },
+      "degraded": {
+        "name": "Lien dégradé",
+        "state_attributes": {
+          "expected_speed": {
+            "name": "Vitesse attendue"
+          },
+          "speed": {
+            "name": "Vitesse"
           }
         }
       },

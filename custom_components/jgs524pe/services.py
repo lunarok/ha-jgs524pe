@@ -16,6 +16,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 import voluptuous as vol
 
+from .api import link_degraded
 from .const import (
     ATTR_DEVICE_ID,
     ATTR_ENABLED,
@@ -43,15 +44,14 @@ GET_PORTS_SCHEMA = vol.Schema({vol.Required(ATTR_DEVICE_ID): cv.string})
 def _coordinator(hass: HomeAssistant, device_id: str) -> JGS524PECoordinator:
     """Find the coordinator of a switch or port device."""
     device = dr.async_get(hass).async_get(device_id)
-    if device is not None:
-        for entry_id in device.config_entries:
-            entry = hass.config_entries.async_get_entry(entry_id)
-            if (
-                entry is not None
-                and entry.domain == DOMAIN
-                and entry.state is ConfigEntryState.LOADED
-            ):
-                return entry.runtime_data
+    if device is not None and device.config_entry_id is not None:
+        entry = hass.config_entries.async_get_entry(device.config_entry_id)
+        if (
+            entry is not None
+            and entry.domain == DOMAIN
+            and entry.state is ConfigEntryState.LOADED
+        ):
+            return entry.runtime_data
     raise ServiceValidationError(
         translation_domain=DOMAIN,
         translation_key="invalid_device",
@@ -76,6 +76,7 @@ def ports_response(
 ) -> list[dict[str, Any]]:
     """Build the port list returned by get_ports."""
     data = coordinator.data
+    expected = coordinator.expected_speeds
     ports: list[dict[str, Any]] = []
     for number in coordinator.port_numbers:
         status = data.switch.ports.get(number) if data else None
@@ -90,6 +91,12 @@ def ports_response(
                 "setting": status.setting if status else None,
                 "enabled": status.enabled if status else None,
                 "protected": number in coordinator.protected_ports,
+                "expected_speed": expected.get(number),
+                "degraded": (
+                    link_degraded(status, expected[number])
+                    if status and number in expected
+                    else None
+                ),
                 "crc": stats.crc_errors if stats else None,
                 "rx_mbps": rates.rx_mbps if rates else None,
                 "tx_mbps": rates.tx_mbps if rates else None,

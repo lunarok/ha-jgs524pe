@@ -47,8 +47,8 @@ compact: false
   | Gris | Rien de branché |
   | Hachuré | Port désactivé |
 
-  Les états orange et rouge demandent une vitesse attendue par port (version
-  0.3). Une pastille rouge sur un port signale des erreurs CRC.
+  Les états orange et rouge demandent une vitesse attendue par port (options de
+  l'intégration, **Vitesses attendues**). Une pastille rouge sur un port signale des erreurs CRC.
 - **Détail d'un port** : sélectionnez un port (sur la face avant ou dans la
   liste) pour voir son nom, sa vitesse, son réglage, ses erreurs CRC et ses
   débits, avec un bouton pour le couper ou l'activer après confirmation. Le

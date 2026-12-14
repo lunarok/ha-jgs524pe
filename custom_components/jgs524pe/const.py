@@ -9,6 +9,10 @@ MANUFACTURER: Final = "Netgear"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_PROTECTED_PORTS: Final = "protected_ports"
 CONF_TRAFFIC_PORTS: Final = "traffic_ports"
+CONF_EXPECTED_SPEEDS: Final = "expected_speeds"
+
+# Speeds (Mbit/s) a port can be expected to link at, fastest first.
+EXPECTED_SPEEDS: Final = (1000, 100, 10)
 
 DEFAULT_SCAN_INTERVAL: Final = 5  # minutes
 MIN_SCAN_INTERVAL: Final = 1

@@ -19,7 +19,11 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.jgs524pe.const import CONF_PROTECTED_PORTS, DOMAIN
+from custom_components.jgs524pe.const import (
+    CONF_EXPECTED_SPEEDS,
+    CONF_PROTECTED_PORTS,
+    DOMAIN,
+)
 from custom_components.jgs524pe.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -249,6 +253,8 @@ async def test_get_ports(
         "setting": "Auto",
         "enabled": True,
         "protected": False,
+        "expected_speed": None,
+        "degraded": None,
         "crc": 0,
         "rx_mbps": None,
         "tx_mbps": None,
@@ -302,3 +308,53 @@ async def test_diagnostics(
     assert diagnostics["entry"]["data"]["password"] == "**REDACTED**"
     assert diagnostics["switch"]["info"]["model"] == "JGS524PE"
     assert len(diagnostics["switch"]["ports"]) == 24
+
+
+async def test_degraded_link(
+    hass: HomeAssistant, fake: FakeSwitch, config_entry: MockConfigEntry
+) -> None:
+    """Ports with an expected speed get a degraded link sensor."""
+    config_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={
+            CONF_EXPECTED_SPEEDS: {
+                "ports_1000": ["1", "2", "4"],
+                "ports_100": ["3", "5"],
+                "ports_10": [],
+            }
+        },
+    )
+    fake.ports[5]["setting"] = "Disable"
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    assert (
+        registry.async_get_entity_id("binary_sensor", DOMAIN, f"{UID}_port_6_degraded")
+        is None
+    )
+    # 1000 expected, 1000 linked.
+    assert _state(hass, "binary_sensor", "port_1_degraded").state == STATE_OFF
+    # 1000 expected, 100 linked.
+    state = _state(hass, "binary_sensor", "port_2_degraded")
+    assert state.state == STATE_ON
+    assert state.attributes["expected_speed"] == 1000
+    assert state.attributes["speed"] == 100
+    # 100 expected, 1000 linked: faster is fine.
+    assert _state(hass, "binary_sensor", "port_3_degraded").state == STATE_OFF
+    # Expected but no link.
+    assert _state(hass, "binary_sensor", "port_4_degraded").state == STATE_ON
+    # Disabled on purpose.
+    assert _state(hass, "binary_sensor", "port_5_degraded").state == STATE_OFF
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        "get_ports",
+        {"device_id": _switch_device_id(hass, config_entry)},
+        blocking=True,
+        return_response=True,
+    )
+    ports = response["ports"]
+    assert (ports[1]["expected_speed"], ports[1]["degraded"]) == (1000, True)
+    assert (ports[5]["expected_speed"], ports[5]["degraded"]) == (None, None)
