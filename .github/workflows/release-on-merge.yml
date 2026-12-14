@@ -1,0 +1,70 @@
+name: Release on merge
+
+# Every pull request merged into main is a release: tag v<manifest version>,
+# GitHub release with the English and French notes of the pull request, then
+# the release workflow (zip for HACS, changelog).
+#
+# A release created with GITHUB_TOKEN does not trigger "on: release" workflows,
+# so release.yml is called directly as a reusable workflow (no PAT needed).
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Tag and draft release
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - id: version
+        run: |
+          version=$(python -c "import json; print(json.load(open('custom_components/jgs524pe/manifest.json'))['version'])")
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error title=Release::Tag $tag already exists: the pull request did not bump the version."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Release notes from the pull request
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python .github/scripts/release_notes.py extract "$RUNNER_TEMP/notes.md"
+      - name: Create the tag and a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          git tag "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+          gh release create "$TAG" --verify-tag --draft --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+  release:
+    name: Release
+    needs: draft
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.draft.outputs.tag }}

@@ -1,0 +1,33 @@
+[project]
+name = "ha-jgs524pe"
+description = "Home Assistant integration for the Netgear JGS524PE switch"
+requires-python = ">=3.14"
+license = "GPL-3.0-only"
+dynamic = ["version"]
+
+[tool.ruff]
+target-version = "py314"
+extend-exclude = ["frontend"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "D", "E", "F", "I", "PIE", "PL", "PT", "RET", "RUF", "SIM", "UP", "W"]
+ignore = [
+  "D202",    # blank line after docstring, as in Home Assistant
+  "D203",    # conflicts with D211
+  "D213",    # conflicts with D212
+  "E501",    # line length is handled by the formatter
+  "PLR2004", # magic values are fine in tests and parsers
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103", "PLR0913"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+combine-as-imports = true
+known-first-party = ["custom_components"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
