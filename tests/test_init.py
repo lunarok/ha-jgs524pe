@@ -11,16 +11,17 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.jgs524pe.const import CONF_TRAFFIC_PORTS, DOMAIN
 
-from .fake_switch import MAC
+from .fake_switch import MAC, FakeSwitch
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
 
 async def test_setup_and_unload(
-    hass: HomeAssistant, init_integration: MockConfigEntry
+    hass: HomeAssistant, fake: FakeSwitch, init_integration: MockConfigEntry
 ) -> None:
-    """One switch device and one child device per port."""
+    """One admin session at setup; one switch device and one device per port."""
     assert init_integration.state is ConfigEntryState.LOADED
+    assert (fake.logins, fake.logouts) == (1, 1)
     devices = dr.async_get(hass)
     switch = devices.async_get_device_by_identifier(
         (DOMAIN, dr.format_mac(MAC)), init_integration.entry_id

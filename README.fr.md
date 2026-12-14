@@ -1,26 +1,40 @@
+<p align="center"><img src="custom_components/jgs524pe/brand/logo.png" alt="JGS524PE pour Home Assistant" width="320"></p>
+
 # Netgear JGS524PE pour Home Assistant
 
 🇬🇧 [Read in English](README.md)
 
 Intégration personnalisée (HACS) pour le switch **Netgear JGS524PE** (24 ports
-Gigabit, dont 12 PoE), pilotée par son interface web : lien et vitesse de chaque
-port, erreurs CRC, débits, activation ou coupure d'un port, avec une carte
-Lovelace.
+Gigabit, dont 12 PoE), pilotée par son interface web, sans cloud.
 
-> ⚠️ **En cours de développement.** Les versions actuelles ne mettent en place que
-> le dépôt et sa CI. La première version utilisable sera la **0.1.0**.
+- Lien, vitesse et erreurs CRC de chaque port ; débits par port en Mbit/s.
+- Activation ou coupure d'un port depuis Home Assistant, avec des **ports
+  protégés** qu'on ne peut jamais couper (celui de Home Assistant, du routeur…).
+- Actions pour commander plusieurs ports d'un coup et obtenir la liste des ports
+  dans les modèles et les scripts.
+- Respect du switch : une seule session d'administration à la fois, toujours
+  déconnectée, pause d'une heure après un refus de connexion pour ne jamais
+  bloquer le compte.
+- Configuration depuis l'interface, en anglais et en français.
 
 Ce projet n'est ni affilié à NETGEAR, ni approuvé ou soutenu par NETGEAR.
 
+## Documentation
+
+1. [Installation](docs/fr/installation.md)
+2. [Configuration](docs/fr/configuration.md)
+3. [Entités](docs/fr/entities.md)
+4. [Actions](docs/fr/actions.md)
+5. [Dépannage et FAQ](docs/fr/troubleshooting.md)
+
 ## Feuille de route
 
-1. **0.1** : client du switch, configuration depuis l'interface, entités des ports
-   et du switch, interrupteurs de port avec ports protégés, actions
-   `set_port_state` et `get_ports`, diagnostics, icône, traductions (en, fr) et
-   documentation.
+1. **0.1** : client du switch, configuration depuis l'interface, entités des
+   ports et du switch, interrupteurs de port avec ports protégés, actions,
+   diagnostics, icône, traductions et documentation.
 2. **0.2** : carte Lovelace (face avant, liste des ports, graphique des débits).
-3. **0.3** : capteur de lien dégradé, compteurs d'octets, effacement des
-   compteurs, redémarrage, nom de port.
+3. **0.3** : capteur de lien dégradé, effacement des compteurs, redémarrage, nom
+   de port.
 
 ## Contribuer
 

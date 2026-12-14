@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 256" width="640" height="256">
+  <!-- Original logo: the icon and the model name, no third-party mark. -->
+  <g><defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d5a73"/>
+      <stop offset="1" stop-color="#22374a"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="58" width="232" height="140" rx="22" fill="url(#body)" stroke="#9fb6c9" stroke-width="6"/>
+  <g fill="#e8eef3">
+    <!-- top row -->
+    <path d="M40 84h30v20h-6v6h-18v-6h-6z"/>
+    <path d="M82 84h30v20h-6v6h-18v-6h-6z"/>
+    <path d="M124 84h30v20h-6v6h-18v-6h-6z"/>
+    <path d="M166 84h30v20h-6v6h-18v-6h-6z"/>
+    <!-- bottom row -->
+    <path d="M40 146h30v-20h-6v-6h-18v6h-6z"/>
+    <path d="M82 146h30v-20h-6v-6h-18v6h-6z"/>
+    <path d="M124 146h30v-20h-6v-6h-18v6h-6z"/>
+    <path d="M166 146h30v-20h-6v-6h-18v6h-6z"/>
+  </g>
+  <!-- link lights -->
+  <circle cx="55" cy="170" r="7" fill="#41d17a"/>
+  <circle cx="97" cy="170" r="7" fill="#41d17a"/>
+  <circle cx="139" cy="170" r="7" fill="#f2a93b"/>
+  <circle cx="181" cy="170" r="7" fill="#41d17a"/>
+  <!-- uplink -->
+  <rect x="208" y="84" width="20" height="62" rx="5" fill="#7fd3ff"/>
+  <circle cx="218" cy="170" r="7" fill="#7fd3ff"/>
+</g>
+  <text x="268" y="138" font-family="Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#f2f6f9">JGS524PE</text>
+  <text x="270" y="182" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#a9bccb">for Home Assistant</text>
+</svg>

@@ -266,7 +266,7 @@ async def test_login_refused_keeps_recent_data_then_unavailable(
     """A refused login pauses for an hour; entities survive 15 minutes."""
     fake.busy = True
     await _next_reading(hass, freezer)
-    assert fake.logins == 4  # setup (info, first reading) + two refused logins
+    assert fake.logins == 3  # setup + two refused logins
     assert _state(hass, "binary_sensor", "port_1_link").state == STATE_ON
     assert _state(hass, "binary_sensor", "connection").state == STATE_OFF
     assert _state(hass, "sensor", "last_error").state == "invalid_auth"
@@ -278,7 +278,7 @@ async def test_login_refused_keeps_recent_data_then_unavailable(
     fake.busy = False
     await _next_reading(hass, freezer)
     await _next_reading(hass, freezer)
-    assert fake.logins == 4
+    assert fake.logins == 3
     assert _state(hass, "sensor", "last_error").state == "paused"
     assert _state(hass, "binary_sensor", "port_1_link").state == STATE_UNAVAILABLE
     assert _state(hass, "binary_sensor", "connection").state == STATE_OFF
